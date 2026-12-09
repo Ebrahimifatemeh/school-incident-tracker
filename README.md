@@ -87,4 +87,4 @@ Keep dated custom-format dumps separate from the database server. In production,
 
 ## Verification and defense materials
 
-See [RESULTS.md](RESULTS.md) for the PostgreSQL 18.7 test results, [verified-output.txt](verified-output.txt) for the actual query plans and restore confirmation, and [DEFENSE.md](DEFENSE.md) for the timed pitch, presentation slide content, live demo, and Q&A.
+See [RESULTS.md](RESULTS.md) for the PostgreSQL 18.7 test results, [verified-output.txt](verified-output.txt) for the actual query plans and restore confirmation.
