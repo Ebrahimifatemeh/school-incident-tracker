@@ -1,0 +1,110 @@
+PostgreSQL 18.7 on aarch64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.0.13.5), 64-bit
+
+01_schema.sql
+BEGIN
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE VIEW
+COMMIT
+
+02_seed.sql
+BEGIN
+INSERT 0 3
+INSERT 0 4
+INSERT 0 3
+INSERT 0 5
+INSERT 0 6
+INSERT 0 4
+COMMIT
+
+03_queries.sql
+ incident_id |                     title                      | severity |    status     |  assignee  
+-------------+------------------------------------------------+----------+---------------+------------
+           2 | School tablet reported missing                 |        4 | investigating | Sam Rivera
+           1 | Suspicious email reported by two staff members |        3 | investigating | Sam Rivera
+           5 | Classroom laptop missing at inventory check    |        3 | open          | 
+(3 rows)
+
+ asset_tag | device_type | location 
+-----------+-------------+----------
+ LT-101    | Laptop      | Room 101
+ LT-102    | Laptop      | Room 101
+(2 rows)
+
+            name             | total | resolved | mean_resolution_hours 
+-----------------------------+-------+----------+-----------------------
+ Missing device              |     2 |        0 |                      
+ Reported phishing email     |     2 |        1 |                  1.00
+ Unexpected account activity |     1 |        1 |                  2.00
+(3 rows)
+
+  full_name  | active_incidents | workload_rank 
+-------------+------------------+---------------
+ Sam Rivera  |                2 |             1
+ Jordan Lee  |                0 |             2
+ Taylor Chen |                0 |             2
+(3 rows)
+
+
+04_transactions.sql
+BEGIN
+UPDATE 1
+INSERT 0 1
+COMMIT
+ incident_id | assigned_to |    status     
+-------------+-------------+---------------
+           5 |           2 | investigating
+(1 row)
+
+psql:outputs/school-incident-tracker/04_transactions.sql:23: NOTICE:  Blank note rejected. Reassignment rolled back.
+DO
+ incident_id | assigned_to |    status     
+-------------+-------------+---------------
+           5 |           2 | investigating
+(1 row)
+
+DO
+
+05_indexes.sql
+BEGIN
+INSERT 0 50000
+ANALYZE
+                                                     QUERY PLAN                                                     
+--------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=1222.30..1222.61 rows=122 width=36) (actual time=1.195..1.197 rows=124.00 loops=1)
+   Sort Key: reported_at DESC
+   Sort Method: quicksort  Memory: 31kB
+   Buffers: shared hit=468
+   ->  Seq Scan on incidents  (cost=0.00..1218.07 rows=122 width=36) (actual time=0.006..1.188 rows=124.00 loops=1)
+         Filter: ((reported_at >= '2026-01-14 19:00:00-05'::timestamp with time zone) AND (assigned_to = 2))
+         Rows Removed by Filter: 49881
+         Buffers: shared hit=468
+ Planning:
+   Buffers: shared hit=42
+ Planning Time: 0.064 ms
+ Execution Time: 1.202 ms
+(12 rows)
+
+CREATE INDEX
+                                                                     QUERY PLAN                                                                      
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using incidents_assignee_reported_idx on incidents  (cost=0.29..198.54 rows=122 width=36) (actual time=0.008..0.032 rows=124.00 loops=1)
+   Index Cond: ((assigned_to = 2) AND (reported_at >= '2026-01-14 19:00:00-05'::timestamp with time zone))
+   Index Searches: 1
+   Buffers: shared hit=121 read=2
+ Planning:
+   Buffers: shared hit=4 read=1
+ Planning Time: 0.088 ms
+ Execution Time: 0.036 ms
+(8 rows)
+
+ROLLBACK
+
+Backup and restore
+Restore verified. All six tables match the source.
+All four report outputs matched between the source and restored databases.
