@@ -1,0 +1,21 @@
+-- Run from the directory containing devices-import.csv using psql.
+\set ON_ERROR_STOP on
+BEGIN;
+
+CREATE TEMP TABLE incoming_devices (
+    asset_tag text PRIMARY KEY,
+    device_type text NOT NULL,
+    location text NOT NULL
+) ON COMMIT DROP;
+
+\copy incoming_devices (asset_tag, device_type, location) FROM 'devices-import.csv' WITH (FORMAT csv, HEADER true)
+
+INSERT INTO devices (asset_tag, device_type, location)
+SELECT asset_tag, device_type, location FROM incoming_devices
+ON CONFLICT (asset_tag) DO NOTHING
+RETURNING asset_tag, device_type, location;
+
+\copy (SELECT d.asset_tag, d.device_type, d.location FROM devices AS d JOIN incoming_devices AS i USING (asset_tag) ORDER BY d.asset_tag) TO STDOUT WITH (FORMAT csv, HEADER true)
+
+-- The exported CSV is printed to the terminal. Keep the practice data reusable.
+ROLLBACK;
